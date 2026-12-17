@@ -8,6 +8,37 @@ return {
   -- add vim-sexp-mappings-for-regular-people
   -- { "tpope/vim-sexp-mappings-for-regular-people" },
   { "tpope/vim-surround" },
+  -- paredit owns `af`/`if` (a form) in Clojure buffers. LazyVim's clojure extra loads it on the first file
+  -- event, so the first `vaf` could reach mini.ai instead (which has no clojure treesitter textobjects and
+  -- errors). Loading it at startup puts its FileType autocmd and mappings in place before any buffer opens.
+  { "julienvincent/nvim-paredit", lazy = false, opts = {} },
+  -- flash: keep `s` (jump), turn off LazyVim's `S` (Flash Treesitter) because
+  -- vim-surround needs `S` in visual mode (<Plug>VSurround). Done here, not by
+  -- editing LazyVim's own files, so it survives updates.
+  {
+    "folke/flash.nvim",
+    keys = {
+      {
+        "s",
+        mode = { "n", "x", "o" },
+        function()
+          require("flash").jump()
+        end,
+        desc = "Flash",
+      },
+      { "S", mode = { "n", "x", "o" }, false },
+    },
+  },
+  {
+    "nvim-mini/mini.pairs",
+    opts = {
+      skip_unbalanced = true,
+      -- LazyVim's default also skips pairing before a word (%w), so "(" typed
+      -- right before one inserts no ")" and the form silently swallows the
+      -- word. In Lisp you want the pair there, so %w is dropped.
+      skip_next = [=[[%%%'%[%\"%.%`%$]]=],
+    },
+  },
   { "tpope/vim-dispatch" },
   { "tpope/vim-fugitive" },
   { "clojure-vim/vim-jack-in" },
@@ -17,15 +48,9 @@ return {
     ft = { "clojure", "fennel" },
     lazy = true,
     init = function()
-      --vim.g["conjure#log#jump_to_latest#enabled"] = true
-      --vim.g["conjure#log#jump_to_latest#cursor_scroll_position"] = "bottom"
+      vim.g["conjure#log#jump_to_latest#enabled"] = true
+      vim.g["conjure#log#jump_to_latest#cursor_scroll_position"] = "bottom"
       vim.g["conjure#log#hud#enabled"] = false
-      vim.keymap.set(
-        "n",
-        "<localleader>lb",
-        "<cmd>wincmd n<cr>",
-        { desc = "Jump to bottom of log buffer", buffer = true }
-      )
     end,
   },
   --{
