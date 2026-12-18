@@ -40,6 +40,7 @@ Leader = Space. Local leader = `;`.
     ;u   undo last change            ;S   show the piece
     ;H   halt the session            ;lm  level meter / scope
     ;lv  Conjure log, vertical split ;K   docs for word under cursor
+    ;X   clean slate: forget all defs + halt (two pieces at once? ;X, then eval ONE ns and (start!))
     ;ee  eval form   ;eb  eval buffer   ;er  eval root form
 
 ## Windows

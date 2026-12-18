@@ -12,6 +12,10 @@
 -- Turn its mapping off (read when Conjure loads, so it is set here, as the spec files are read) and
 -- define ;lv below, which opens the log and goes back to the window you were in.
 vim.g["conjure#mapping#log_vsplit"] = false
+-- Conjure starts its own babashka REPL (`bb nrepl-server`) when it finds no .nrepl-port. ;lJ deletes that file
+-- while the JVM restarts, so it would; and on nvim 0.13 its exit hook fails with
+-- "E117: Unknown function: ConjureProcessOnExit". The project's own REPL (;lj, clj-repl.lua) is the one wanted.
+vim.g["conjure#client#clojure#nrepl#connection#auto_repl#enabled"] = false
 
 return {
   {
@@ -34,6 +38,9 @@ return {
   },
 
   -- ;u undo, ;S show the piece, ;H halt the session (capital, so it is not hit by accident)
+  -- ;X  clean slate: forget every def (the registry) and halt the session; then evaluate the one piece's
+  --      ns and (start!). The registry holds the defs of EVERY ns you have evaluated, so a restart brings
+  --      all of them back: that is how two pieces end up playing at once.
   -- ;.  stops all sound on the server (Cmd-. in SC IDE): patterns and feeds stop, queued messages are
   -- cleared and every node is freed. The state is not changed and the server keeps running.
   {
@@ -69,6 +76,12 @@ return {
         "<cmd>ConjureEval (patterns.session/halt!)<cr>",
         ft = "clojure",
         desc = "Halt the session (stop sound and quit/leave the server)",
+      },
+      {
+        "<localleader>X",
+        "<cmd>ConjureEval (do (patterns.registry/clear!) (patterns.session/halt!))<cr>",
+        ft = "clojure",
+        desc = "Clean slate: forget all defs and halt (then eval one ns, (start!))",
       },
       {
         "<localleader>lv",
