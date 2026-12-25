@@ -4,7 +4,7 @@
 -- without restarting with  :ColliderMonitorConnect HOST PORT
 return {
   {
-    dir = "/home/bobby/dev/ai/ports/super-colider/clojure-collider/nvim/collider-monitor",
+    dir = vim.fn.expand("~/dev/ai/ports/super-colider/clojure-collider/nvim/collider-monitor"),
     name = "collider-monitor",
     ft = { "clojure" },
     config = function()
